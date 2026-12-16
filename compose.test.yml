@@ -1,0 +1,22 @@
+services:
+  db:
+    volumes: !override
+      - type: tmpfs
+        target: /var/lib/postgresql
+  app:
+    environment:
+      WALLET_API_KEY: test-key
+  nginx:
+    ports: !reset []
+  test:
+    image: node:24-bookworm-slim
+    profiles: ["test"]
+    environment:
+      WALLET_URL: http://nginx/graphql
+      WALLET_API_KEY: test-key
+    depends_on:
+      nginx:
+        condition: service_healthy
+    volumes:
+      - ./test:/test:ro
+    command: ["node", "--test", "/test/wallet.test.mjs"]

@@ -2,9 +2,10 @@ import 'dotenv/config';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module.js';
 
-async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
-  await app.listen(process.env.PORT ?? 3000);
+if (!process.env.WALLET_API_KEY && process.env.ALLOW_ANONYMOUS !== 'true') {
+  throw new Error('Configure WALLET_API_KEY or explicitly allow local access');
 }
 
-await bootstrap();
+const app = await NestFactory.create(AppModule);
+app.enableShutdownHooks();
+await app.listen(process.env.PORT ?? 3000, '0.0.0.0');
